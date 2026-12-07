@@ -216,8 +216,12 @@ class EndorsementGridHandler extends GridHandler
         $submission = $this->getSubmission();
         $submissionId = $submission->getId();
         $rowId = $args['rowId'] ?? null;
-        if (!empty($rowId) && is_null($this->getSubmissionEndorsement($rowId, $context->getId()))) {
-            return new JSONMessage(false);
+        if (!empty($rowId)) {
+            $endorsement = $this->getSubmissionEndorsement($rowId, $context->getId());
+            $currentPublication = $submission->getCurrentPublication();
+            if (is_null($endorsement) || is_null($currentPublication) || !EndorsementService::canEdit($endorsement, $currentPublication)) {
+                return new JSONMessage(false);
+            }
         }
 
         $this->setupTemplate($request);
@@ -234,8 +238,12 @@ class EndorsementGridHandler extends GridHandler
         $submission = $this->getSubmission();
         $submissionId = $submission->getId();
         $rowId = $args['rowId'] ?? null;
-        if (!empty($rowId) && is_null($this->getSubmissionEndorsement($rowId, $context->getId()))) {
-            return new JSONMessage(false);
+        if (!empty($rowId)) {
+            $endorsement = $this->getSubmissionEndorsement($rowId, $context->getId());
+            $currentPublication = $submission->getCurrentPublication();
+            if (is_null($endorsement) || is_null($currentPublication) || !EndorsementService::canEdit($endorsement, $currentPublication)) {
+                return new JSONMessage(false);
+            }
         }
 
         $this->setupTemplate($request);
@@ -263,7 +271,9 @@ class EndorsementGridHandler extends GridHandler
         $submission = $this->getSubmission();
         $submissionId = $submission->getId();
         $endorsement = $this->getSubmissionEndorsement($request->getUserVar('rowId'), $context->getId());
-        if (is_null($endorsement)) {
+        $currentPublication = $submission->getCurrentPublication();
+        if (is_null($endorsement) || is_null($currentPublication)
+            || !EndorsementService::canDelete($endorsement, $currentPublication, $this->currentUserHasEditorialAccess($submission))) {
             return new JSONMessage(false);
         }
         Repo::endorsement()->delete($endorsement);
@@ -280,6 +290,18 @@ class EndorsementGridHandler extends GridHandler
     public function getJSHandler()
     {
         return '$.pkp.plugins.generic.plauditPreEndorsement.EndorsementGridHandler';
+    }
+
+    protected function currentUserHasEditorialAccess($submission): bool
+    {
+        $userRoles = array_map('intval', (array) $this->getAuthorizedContextObject(Application::ASSOC_TYPE_USER_ROLES));
+        if (!empty(array_intersect($userRoles, [Role::ROLE_ID_SITE_ADMIN, Role::ROLE_ID_MANAGER]))) {
+            return true;
+        }
+
+        $accessibleStages = (array) $this->getAuthorizedContextObject(Application::ASSOC_TYPE_ACCESSIBLE_WORKFLOW_STAGES);
+        $stageRoles = array_map('intval', (array) ($accessibleStages[$submission->getData('stageId')] ?? []));
+        return !empty(array_intersect($stageRoles, self::SENDING_STAGE_ROLES));
     }
 
     protected function getRowInstance()

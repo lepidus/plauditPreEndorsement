@@ -65,6 +65,9 @@ class EndorsementForm extends Form
             ];
 
             $endorserChanged = ($this->getData('endorserEmail') != $endorsement->getEmail());
+            if ($endorserChanged) {
+                $params['orcid'] = null;
+            }
             Repo::endorsement()->edit($endorsement, $params);
             $newEndorsement = Repo::endorsement()->get((int)$rowId, $this->contextId);
             if (!$submission->getSubmissionProgress()) {
