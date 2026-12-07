@@ -35,7 +35,7 @@ class OrcidRequestEmailBuilder implements EmailBuilder
         $request = Application::get()->getRequest();
         $plugin = PluginRegistry::getPlugin('generic', 'plauditpreendorsementplugin');
 
-        $endorsementEmailToken = md5(microtime() . $this->endorsement->getEmail());
+        $endorsementEmailToken = bin2hex(random_bytes(32));
         $orcidClient = new OrcidClient($plugin, $request->getContext()->getId());
         $redirectParams = [
             'token' => $endorsementEmailToken,
