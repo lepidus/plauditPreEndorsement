@@ -176,10 +176,17 @@ class EndorsementController extends PKPBaseController
             return $endorsement;
         }
 
+        $publication = $submission->getCurrentPublication();
+        if (!$publication || !EndorsementService::canEdit($endorsement, $publication)) {
+            return response()->json(
+                ['error' => __('api.403.unauthorized')],
+                Response::HTTP_FORBIDDEN
+            );
+        }
+
         $name = $request->input('name');
         $email = $request->input('email');
 
-        $publication = $submission->getCurrentPublication();
         $errors = $this->validateEndorsementData(
             $name,
             $email,
@@ -192,7 +199,11 @@ class EndorsementController extends PKPBaseController
         }
 
         $endorserChanged = ($email != $endorsement->getEmail());
-        Repo::endorsement()->edit($endorsement, ['name' => $name, 'email' => $email]);
+        $params = ['name' => $name, 'email' => $email];
+        if ($endorserChanged) {
+            $params['orcid'] = null;
+        }
+        Repo::endorsement()->edit($endorsement, $params);
 
         $updatedEndorsement = Repo::endorsement()->get($endorsement->getId(), $this->getContextId());
 
@@ -210,6 +221,14 @@ class EndorsementController extends PKPBaseController
         $endorsement = $this->getEndorsementForSubmission($request, $submission);
         if ($endorsement instanceof JsonResponse) {
             return $endorsement;
+        }
+
+        $publication = $submission->getCurrentPublication();
+        if (!$publication || !EndorsementService::canDelete($endorsement, $publication, $this->currentUserHasEditorialAccess($submission))) {
+            return response()->json(
+                ['error' => __('api.403.unauthorized')],
+                Response::HTTP_FORBIDDEN
+            );
         }
 
         Repo::endorsement()->delete($endorsement);
@@ -278,6 +297,18 @@ class EndorsementController extends PKPBaseController
         }
 
         return $endorsement;
+    }
+
+    private function currentUserHasEditorialAccess(Submission $submission): bool
+    {
+        $userRoles = array_map('intval', (array) $this->getAuthorizedContextObject(Application::ASSOC_TYPE_USER_ROLES));
+        if (!empty(array_intersect($userRoles, [Role::ROLE_ID_SITE_ADMIN, Role::ROLE_ID_MANAGER]))) {
+            return true;
+        }
+
+        $accessibleStages = (array) $this->getAuthorizedContextObject(Application::ASSOC_TYPE_ACCESSIBLE_WORKFLOW_STAGES);
+        $stageRoles = array_map('intval', (array) ($accessibleStages[$submission->getData('stageId')] ?? []));
+        return !empty(array_intersect($stageRoles, self::SENDING_STAGE_ROLES));
     }
 
     private function collectPublicationIds(Submission $submission): array
