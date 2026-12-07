@@ -31,6 +31,14 @@ define('ENDORSEMENT_STATUS_COULDNT_COMPLETE', 4);
 class PlauditPreEndorsementPlugin extends GenericPlugin
 {
     public const HANDLER_PAGE = 'pre-endorsement-handler';
+    public const API_WRITE_DISABLED_PUBLICATION_PROPS = [
+        'endorserName',
+        'endorserEmail',
+        'endorsementStatus',
+        'endorserOrcid',
+        'endorserEmailToken',
+        'endorserEmailCount',
+    ];
 
     public function register($category, $path, $mainContextId = null)
     {
@@ -48,6 +56,8 @@ class PlauditPreEndorsementPlugin extends GenericPlugin
             HookRegistry::register('submissionsubmitstep3form::execute', array($this, 'step3SaveEndorserEmail'));
             HookRegistry::register('submissionsubmitstep4form::execute', array($this, 'step4SendEmailToEndorser'));
             HookRegistry::register('Schema::get::publication', array($this, 'addOurFieldsToPublicationSchema'));
+            HookRegistry::register('Publication::getProperties', array($this, 'stripPrivateEndorsementProps'));
+            HookRegistry::register('Publication::validate', array($this, 'rejectApiWritesToEndorsementProps'));
             HookRegistry::register('Template::Workflow::Publication', array($this, 'addEndorserFieldsToWorkflow'));
             HookRegistry::register('LoadHandler', array($this, 'setupPlauditPreEndorsementHandler'));
             HookRegistry::register('AcronPlugin::parseCronTab', array($this, 'addEndorsementTasksToCrontab'));
@@ -182,11 +192,37 @@ class PlauditPreEndorsementPlugin extends GenericPlugin
         ];
 
         foreach ($ourFields as $name => $type) {
-            $schema->properties->{$name} = (object) [
+            $isPrivateToken = ($name === 'endorserEmailToken');
+            $property = [
                 'type' => $type,
-                'apiSummary' => true,
+                'apiSummary' => !$isPrivateToken,
                 'validation' => ['nullable'],
             ];
+            if ($isPrivateToken) {
+                $property['writeOnly'] = true;
+            }
+            $schema->properties->{$name} = (object) $property;
+        }
+
+        return false;
+    }
+
+    public function stripPrivateEndorsementProps($hookName, $params)
+    {
+        $values = &$params[0];
+        unset($values['endorserEmailToken']);
+        return false;
+    }
+
+    public function rejectApiWritesToEndorsementProps($hookName, $params)
+    {
+        $errors = &$params[0];
+        $props = (array) $params[2];
+
+        foreach (self::API_WRITE_DISABLED_PUBLICATION_PROPS as $propName) {
+            if (array_key_exists($propName, $props)) {
+                $errors[$propName] = [__('api.400.paramNotSupported', ['param' => $propName])];
+            }
         }
 
         return false;
