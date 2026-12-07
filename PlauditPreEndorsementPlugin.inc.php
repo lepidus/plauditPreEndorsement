@@ -263,7 +263,7 @@ class PlauditPreEndorsementPlugin extends GenericPlugin
             $email->setFrom($context->getData('contactEmail'), $context->getData('contactName'));
             $email->setRecipients([['name' => $endorserName, 'email' => $endorserEmail]]);
 
-            $endorserEmailToken = md5(microtime() . $endorserEmail);
+            $endorserEmailToken = bin2hex(random_bytes(32));
             $oauthUrl = $this->buildOAuthUrl(['token' => $endorserEmailToken, 'state' => $publication->getId()]);
 
             $userGroupDao = DAORegistry::getDAO('UserGroupDAO');
