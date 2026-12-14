@@ -77,6 +77,9 @@ msgstr "Enviar endosso à Plaudit"
 msgid "plugins.generic.plauditPreEndorsement.sendEndorsementToPlauditConfirmationMessage"
 msgstr "Deseja enviar o endosso desta submissão à Plaudit?"
 
+msgid "plugins.generic.plauditPreEndorsement.confirmDeleteEndorsementSentToPlaudit"
+msgstr "Este endosso já foi enviado à Plaudit. Excluí-lo aqui remove apenas o registro nesta submissão; o endosso continua na Plaudit. Deseja excluí-lo mesmo assim?"
+
 msgid "plugins.generic.plauditPreEndorsement.sendEndorsementToPlauditNotification"
 msgstr "Tentativa de envio do endosso à Plaudit concluída. Você pode checar o status do endossador ou verificar o Histórico de Atividades para mais detalhes."
 

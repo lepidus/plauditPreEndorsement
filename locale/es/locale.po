@@ -83,6 +83,9 @@ msgstr "Intento de envío del endoso a Plaudit completado. Puede verificar el es
 msgid "plugins.generic.plauditPreEndorsement.sendEndorsementToPlauditConfirmationMessage"
 msgstr "¿Desea enviar el endoso de este envío a Plaudit?"
 
+msgid "plugins.generic.plauditPreEndorsement.confirmDeleteEndorsementSentToPlaudit"
+msgstr "Este endoso ya fue enviado a Plaudit. Eliminarlo aquí solo borra el registro de este envío; el endoso continúa en Plaudit. ¿Desea eliminarlo de todas formas?"
+
 msgid "plugins.generic.plauditPreEndorsement.removeEndorsement"
 msgstr "Eliminar endoso"
 

@@ -71,6 +71,9 @@ msgstr "Attempt to send endorsement to Plaudit completed. You can check the endo
 msgid "plugins.generic.plauditPreEndorsement.sendEndorsementToPlauditConfirmationMessage"
 msgstr "Do you want to send the endorsement of this submission to Plaudit?"
 
+msgid "plugins.generic.plauditPreEndorsement.confirmDeleteEndorsementSentToPlaudit"
+msgstr "This endorsement has already been sent to Plaudit. Deleting it here only removes the record from this submission; the endorsement remains on Plaudit. Do you want to delete it anyway?"
+
 msgid "plugins.generic.plauditPreEndorsement.endorserEmailCount.one"
 msgstr "1 endorsement confirmation e-mail has been sent to the endorser"
 
