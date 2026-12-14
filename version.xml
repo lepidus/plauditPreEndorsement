@@ -13,7 +13,7 @@
 	<application>plauditPreEndorsement</application>
 	<type>plugins.generic</type>
 	<lazy-load>0</lazy-load>
-	<release>2.1.4.4</release>
-	<date>2026-11-09</date>
+	<release>2.1.4.5</release>
+	<date>2026-12-14</date>
   <class>PlauditPreEndorsementPlugin</class>
 </version>
