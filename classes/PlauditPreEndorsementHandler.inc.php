@@ -62,8 +62,13 @@ class PlauditPreEndorsementHandler extends Handler
         $submission = $this->getAuthorizedSubmission();
         $publication = $submission->getCurrentPublication();
 
-        $endorsementIsConfirmed = $publication->getData('endorsementStatus') == ENDORSEMENT_STATUS_CONFIRMED;
-        if ($endorsementIsConfirmed) {
+        $endorsementStatus = $publication->getData('endorsementStatus');
+        $endorsementLocked = !is_null($endorsementStatus) && in_array(
+            (int) $endorsementStatus,
+            [ENDORSEMENT_STATUS_CONFIRMED, ENDORSEMENT_STATUS_COMPLETED, ENDORSEMENT_STATUS_COULDNT_COMPLETE],
+            true
+        );
+        if ($endorsementLocked) {
             return http_response_code(400);
         }
 
@@ -85,6 +90,9 @@ class PlauditPreEndorsementHandler extends Handler
 
         $publication->setData('endorserName', $endorserName);
         $publication->setData('endorserEmail', $endorserEmail);
+        if ($endorserChanged) {
+            $publication->unsetData('endorserOrcid');
+        }
         $publicationDao = DAORegistry::getDAO('PublicationDAO');
         $publicationDao->updateObject($publication);
 

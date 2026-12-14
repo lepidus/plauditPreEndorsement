@@ -128,7 +128,7 @@
     {rdelim}
 
     function confirmEndorsementRemoval(){ldelim}
-        let removalConfirmed = confirm("{translate key="plugins.generic.plauditPreEndorsement.removalConfirmationMessage"}");
+        let removalConfirmed = confirm("{translate key=$removalConfirmationMessageKey}");
         if(removalConfirmed) {ldelim}
             requestRemoveEndorsement();
         {rdelim}
