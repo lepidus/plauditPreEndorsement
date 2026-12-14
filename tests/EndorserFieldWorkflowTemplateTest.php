@@ -44,6 +44,7 @@ final class EndorserFieldWorkflowTemplateTest extends TestCase
             'canSendEndorsementManually' => false,
             'endorsementStatus' => 1,
             'endorsementStatusSuffix' => 'Confirmed',
+            'removalConfirmationMessageKey' => 'plugins.generic.plauditPreEndorsement.removalConfirmationMessage',
             'endorserName' => self::MALICIOUS_NAME,
             'endorserEmail' => self::MALICIOUS_EMAIL,
             'endorserOrcid' => 'https://orcid.org/0000-0002-1825-0097',
@@ -96,5 +97,16 @@ final class EndorserFieldWorkflowTemplateTest extends TestCase
             '/<div class="pkp_form" id="updateEndorserForm" v-pre>.*name="endorserNameWorkflow".*<\/div>/s',
             $output
         );
+    }
+
+    public function testRemovalConfirmationShowsTheMessageChosenForTheEndorsement(): void
+    {
+        $output = $this->renderWorkflowTemplate([
+            'canRemoveEndorsement' => true,
+            'endorsementStatus' => 3,
+            'removalConfirmationMessageKey' => 'plugins.generic.plauditPreEndorsement.confirmRemoveEndorsementSentToPlaudit',
+        ]);
+
+        $this->assertStringContainsString('confirm("plugins.generic.plauditPreEndorsement.confirmRemoveEndorsementSentToPlaudit")', $output);
     }
 }

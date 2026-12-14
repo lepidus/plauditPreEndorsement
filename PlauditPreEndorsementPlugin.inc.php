@@ -228,6 +228,15 @@ class PlauditPreEndorsementPlugin extends GenericPlugin
         return false;
     }
 
+    public static function getRemovalConfirmationMessageKey($endorsementStatus): string
+    {
+        if ((int) $endorsementStatus === ENDORSEMENT_STATUS_COMPLETED) {
+            return 'plugins.generic.plauditPreEndorsement.confirmRemoveEndorsementSentToPlaudit';
+        }
+
+        return 'plugins.generic.plauditPreEndorsement.removalConfirmationMessage';
+    }
+
     private function getEndorsementStatusSuffix($endorsementStatus): string
     {
         $mapStatusToSuffix = [
@@ -270,6 +279,7 @@ class PlauditPreEndorsementPlugin extends GenericPlugin
             'endorsementStatusSuffix' => $endorsementStatusSuffix,
             'canEditEndorsement' => $canEditEndorsement,
             'canRemoveEndorsement' => $canRemoveEndorsement,
+            'removalConfirmationMessageKey' => self::getRemovalConfirmationMessageKey($endorsementStatus),
             'canSendEndorsementManually' => $canSendEndorsementManually,
             'updateEndorserUrl' => $updateEndorserUrl,
             'removeEndorsementUrl' => $request->getDispatcher()->url($request, ROUTE_PAGE, null, self::HANDLER_PAGE, 'removeEndorsement'),

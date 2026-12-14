@@ -71,6 +71,9 @@ msgstr "Ninguno de los autores del manuscrito puede dar su endoso"
 msgid "plugins.generic.plauditPreEndorsement.removalConfirmationMessage"
 msgstr "¿Desea eliminar lo endoso de este envío?"
 
+msgid "plugins.generic.plauditPreEndorsement.confirmRemoveEndorsementSentToPlaudit"
+msgstr "Este endoso ya fue enviado a Plaudit. Eliminarlo aquí solo borra el registro de este envío; el endoso continúa en Plaudit. ¿Desea eliminarlo de todas formas?"
+
 msgid "plugins.generic.plauditPreEndorsement.settings.orcidAPIPathRequired"
 msgstr "Indique qué API de ORCID se debe utilizar"
 
