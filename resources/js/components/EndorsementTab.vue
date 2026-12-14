@@ -81,6 +81,7 @@ import {
   getStatusLabel,
   getStatusClass,
   canSendManually,
+  getDeletionConfirmationMessage,
 } from "../constants/endorsementStatus.js";
 import { useEndorsements } from "../composables/useEndorsements.js";
 
@@ -123,7 +124,7 @@ function openEditModal(endorsement) {
 function confirmDelete(endorsement) {
   openDialog({
     title: t("common.delete"),
-    message: t("plugins.generic.plauditPreEndorsement.removalConfirmationMessage"),
+    message: getDeletionConfirmationMessage(endorsement, t),
     actions: [
       {
         label: t("common.yes"),

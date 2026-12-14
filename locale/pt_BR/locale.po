@@ -86,6 +86,9 @@ msgstr "Remover endosso"
 msgid "plugins.generic.plauditPreEndorsement.removalConfirmationMessage"
 msgstr "Deseja remover o endosso desta submissão?"
 
+msgid "plugins.generic.plauditPreEndorsement.confirmDeleteEndorsementSentToPlaudit"
+msgstr "Este endosso já foi enviado à Plaudit. Excluí-lo aqui remove apenas o registro nesta submissão; o endosso continua na Plaudit. Deseja excluí-lo mesmo assim?"
+
 msgid "plugins.generic.plauditPreEndorsement.endorsementEmailInvalid"
 msgstr "Por favor, insira um e-mail válido do(a) endossador(a)"
 

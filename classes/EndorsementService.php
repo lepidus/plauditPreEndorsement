@@ -56,6 +56,25 @@ class EndorsementService
             && in_array((int) $endorsement->getStatus(), self::MANUAL_SENDING_STATUSES, true);
     }
 
+    public static function canEdit(Endorsement $endorsement, Publication $currentPublication): bool
+    {
+        $status = $endorsement->getStatus();
+        $isPending = is_null($status) || (int) $status === Endorsement::STATUS_NOT_CONFIRMED;
+
+        return $isPending
+            && (int) $endorsement->getPublicationId() === (int) $currentPublication->getId()
+            && (int) $currentPublication->getData('status') !== Submission::STATUS_PUBLISHED;
+    }
+
+    public static function canDelete(Endorsement $endorsement, Publication $currentPublication, bool $userHasEditorialAccess): bool
+    {
+        if ($userHasEditorialAccess) {
+            return true;
+        }
+
+        return self::canEdit($endorsement, $currentPublication);
+    }
+
     /**
      * Sends an endorsement just confirmed by the endorser when the publication
      * of the endorser link is already published.

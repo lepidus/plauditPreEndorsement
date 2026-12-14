@@ -10,6 +10,7 @@
   "common.unknownError",
   "common.yes",
   "plugins.generic.plauditPreEndorsement.addEndorsement",
+  "plugins.generic.plauditPreEndorsement.confirmDeleteEndorsementSentToPlaudit",
   "plugins.generic.plauditPreEndorsement.editEndorsement",
   "plugins.generic.plauditPreEndorsement.emailColumnName",
   "plugins.generic.plauditPreEndorsement.endorsement.description",

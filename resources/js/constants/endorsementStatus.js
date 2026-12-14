@@ -42,3 +42,12 @@ export function canSendManually(endorsement) {
     endorsement.status === STATUS_COULDNT_COMPLETE
   );
 }
+
+export function getDeletionConfirmationMessage(endorsement, t) {
+  if (endorsement.status === STATUS_COMPLETED) {
+    return t(
+      "plugins.generic.plauditPreEndorsement.confirmDeleteEndorsementSentToPlaudit"
+    );
+  }
+  return t("plugins.generic.plauditPreEndorsement.removalConfirmationMessage");
+}

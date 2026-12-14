@@ -96,11 +96,11 @@ final class EndorsementServiceTest extends DatabaseTestCase
         return $publication;
     }
 
-    private function getMockCrossrefClient()
+    private function getMockCrossrefClient(bool $isIndexed): CrossrefClient
     {
         $mockCrossrefClient = $this->createMock(CrossrefClient::class);
         $mockCrossrefClient->method('doiIsIndexed')->willReturnMap([
-            [$this->doi, true]
+            [$this->doi, $isIndexed]
         ]);
 
         return $mockCrossrefClient;
@@ -191,11 +191,11 @@ final class EndorsementServiceTest extends DatabaseTestCase
         $doiObject = new Doi();
         $doiObject->setData('doi', $this->doi);
         $this->publication->setData('doiObject', $doiObject);
+        $this->endorsementService->setCrossrefClient($this->getMockCrossrefClient(false));
         $validateResult = $this->endorsementService->validateEndorsementSending($this->endorsement, $this->publication);
         $this->assertEquals('plugins.generic.plauditPreEndorsement.log.failedEndorsementSending.doiNotIndexed', $validateResult);
 
-        $mockCrossrefClient = $this->getMockCrossrefClient();
-        $this->endorsementService->setCrossrefClient($mockCrossrefClient);
+        $this->endorsementService->setCrossrefClient($this->getMockCrossrefClient(true));
         $validateResult = $this->endorsementService->validateEndorsementSending($this->endorsement, $this->publication);
         $this->assertEquals('plugins.generic.plauditPreEndorsement.log.failedEndorsementSending.secretKey', $validateResult);
 

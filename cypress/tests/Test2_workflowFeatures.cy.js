@@ -23,6 +23,7 @@ describe("Plaudit Pre-Endorsement Plugin - Workflow features", function() {
         cy.contains('tr', 'Bong Joon-ho').within(() => {
             cy.contains('button', 'Delete').click();
         });
+        cy.contains('Do you want to remove the endorsement of this submission?');
         cy.contains('button', 'Yes').click();
 
         cy.contains('Bong Joon-ho').should('not.exist');
