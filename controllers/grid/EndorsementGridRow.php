@@ -21,6 +21,15 @@ class EndorsementGridRow extends GridRow
         $this->plugin = PluginRegistry::getPlugin('generic', PLAUDIT_PRE_ENDORSEMENT_PLUGIN_NAME);
     }
 
+    public static function getDeletionConfirmationMessageKey(Endorsement $endorsement): string
+    {
+        if ((int) $endorsement->getStatus() === Endorsement::STATUS_COMPLETED) {
+            return 'plugins.generic.plauditPreEndorsement.confirmDeleteEndorsementSentToPlaudit';
+        }
+
+        return 'common.confirmDelete';
+    }
+
     public function initialize($request, $template = null)
     {
         parent::initialize($request, $template);
@@ -89,7 +98,7 @@ class EndorsementGridRow extends GridRow
                 'delete',
                 new RemoteActionConfirmationModal(
                     $request->getSession(),
-                    __('common.confirmDelete'),
+                    __(self::getDeletionConfirmationMessageKey($element)),
                     __('grid.action.delete'),
                     $router->url(
                         $request,
